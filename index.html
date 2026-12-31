@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FWs Band 練習時間收集 · 3/28 出隊</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f242e;
+      --border: #2c3340;
+      --text: #f3f5f8;
+      --muted: #9aa4b5;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.16);
+      --maybe: #eab308;
+      --maybe-soft: rgba(234, 179, 8, 0.16);
+      --no: #ef4444;
+      --no-soft: rgba(239, 68, 68, 0.14);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(245, 158, 11, 0.12), transparent 36%),
+        radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    header {
+      padding: 22px 22px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 62px;
+    }
+
+    .date-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+
+    .date-info {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 140px;
+    }
+
+    .date-main {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .date-week {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .status-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #14171d;
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .status-btn:hover {
+      border-color: #465064;
+      color: var(--text);
+    }
+
+    .status-btn.active[data-val="yes"] {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: #86efac;
+    }
+
+    .status-btn.active[data-val="maybe"] {
+      background: var(--maybe-soft);
+      border-color: var(--maybe);
+      color: #fde047;
+    }
+
+    .status-btn.active[data-val="no"] {
+      background: var(--no-soft);
+      border-color: var(--no);
+      color: #fca5a5;
+    }
+
+    .quick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button.primary, button.secondary, button.danger {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      background: var(--accent);
+      color: #111318;
+    }
+
+    button.secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.danger {
+      background: var(--no-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .sum-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      position: relative;
+    }
+
+    .sum-box.recommended {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    .rec-tag {
+      position: absolute;
+      top: -9px;
+      right: 8px;
+      background: var(--accent);
+      color: #111318;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .sum-date { font-size: 15px; font-weight: 700; }
+    .sum-week { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .sum-count { font-size: 22px; font-weight: 800; color: #86efac; }
+    .sum-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #12151b;
+      overflow: hidden;
+      margin-top: 8px;
+      display: flex;
+    }
+
+    .bar-yes { background: var(--ok); height: 100%; }
+    .bar-maybe { background: var(--maybe); height: 100%; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-block;
+      min-width: 28px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill.yes { background: var(--ok-soft); color: #86efac; }
+    .pill.maybe { background: var(--maybe-soft); color: #fde047; }
+    .pill.no { background: var(--no-soft); color: #fca5a5; }
+    .pill.empty { background: #1c212b; color: #64748b; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #f9fafb;
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 99;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show { opacity: 1; }
+
+    .note-box {
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(245, 158, 11, 0.06);
+      border: 1px dashed rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    .guide-box {
+      font-size: 13px;
+      color: #cbd5e1;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 22px 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">FWs Band · 2027年3月28日（週日）出隊</div>
+      <h1>練習時間收集表</h1>
+      <p class="subtitle">預計 5–10 人參與，出隊前安排 <strong>2 次練習</strong>。請標記以下 5 個日期的出席情況。</p>
+    </header>
+
+    <section class="card">
+      <h2>
+        <span>1. 填寫你的時間</span>
+        <button type="button" class="secondary small" id="allYesBtn">一鍵全選「可以」</button>
+      </h2>
+
+      <form id="entryForm">
+        <div class="form-grid">
+          <div>
+            <label for="nameInput">姓名 / 暱稱 *</label>
+            <input type="text" id="nameInput" placeholder="例如：阿明" required />
+          </div>
+          <div>
+            <label for="roleInput">聲部 / 樂器（選填）</label>
+            <input type="text" id="roleInput" placeholder="例如：吉他 / 主唱 / 鼓" />
+          </div>
+        </div>
+
+        <div class="quick-row">
+          <label style="margin:0;">請選擇每個日期是否方便：</label>
+          <span class="hint">點擊切換：可以 / 待定 / 不行</span>
+        </div>
+
+        <div class="date-list" id="dateInputs"></div>
+
+        <div>
+          <label for="noteInput">方便的時間段 / 備註（選填）</label>
+          <textarea id="noteInput" placeholder="例如：平日晚上 7:30 後到場沒問題；3/25 可能晚到 15 分鐘"></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="primary" id="submitBtn">提交到統計表</button>
+          <button type="button" class="secondary" id="copyMyReplyBtn">複製我的回覆（發群裡）</button>
+          <button type="button" class="secondary" id="resetFormBtn">重設表單</button>
+        </div>
+
+        <div class="guide-box">
+          <strong>接龍小提示：</strong>填完按「<strong>提交到統計表</strong>」後，再按下方「<strong>產生接龍連結</strong>」把最新連結貼回群裡，下一位成員點開就能看到目前所有人的紀錄並繼續填寫！
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>2. 日期統計 &amp; 推薦（自動選 2 天）</span>
+        <span class="hint" id="totalMembers">目前已有：0 人</span>
+      </h2>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <div class="note-box" id="recText">還沒有成員提交。提交後這裡會自動標出人數最多的兩天組合。</div>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span>3. 出席明細</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="secondary small" id="copySummaryBtn">複製彙總發群</button>
+          <button type="button" class="secondary small" id="copyShareLinkBtn">產生接龍連結</button>
+          <button type="button" class="secondary small" id="exportCsvBtn">匯出 CSV</button>
+          <button type="button" class="danger small" id="clearAllBtn">清空</button>
+        </div>
+      </h2>
+      <div class="table-wrap" id="tableWrap"></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DATES = [
+      { id: "2027-03-04", label: "3月4日", week: "週四" },
+      { id: "2027-03-09", label: "3月9日", week: "週二" },
+      { id: "2027-03-11", label: "3月11日", week: "週四" },
+      { id: "2027-03-16", label: "3月16日", week: "週二" },
+      { id: "2027-03-25", label: "3月25日", week: "週四" }
+    ];
+
+    const STORAGE_KEY = "fws_band_2027_03_28_schedule_v1";
+    const STATUS_LABEL = { yes: "可以", maybe: "待定", no: "不行", "": "未選" };
+
+    let entries = [];
+    let currentSelection = {};
+    let editingIndex = -1;
+
+    function resetSelection() {
+      currentSelection = {};
+      DATES.forEach(d => currentSelection[d.id] = "");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function loadData() {
+      const hash = window.location.hash || "";
+      if (hash.startsWith("#data=")) {
+        try {
+          const decoded = decodeURIComponent(escape(atob(hash.slice(6))));
+          const parsed = JSON.parse(decoded);
+          if (Array.isArray(parsed)) {
+            entries = parsed;
+            saveData();
+            return;
+          }
+        } catch (e) {
+          console.warn("Invalid hash data", e);
+        }
+      }
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        entries = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(entries)) entries = [];
+      } catch (e) {
+        entries = [];
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function renderDateInputs() {
+      const wrap = document.getElementById("dateInputs");
+      wrap.innerHTML = "";
+      DATES.forEach(d => {
+        const row = document.createElement("div");
+        row.className = "date-row";
+        row.innerHTML = `
+          <div class="date-info">
+            <span class="date-main">${d.label}</span>
+            <span class="date-week">${d.week}</span>
+          </div>
+          <div class="status-group">
+            ${["yes", "maybe", "no"].map(val => `
+              <button type="button" class="status-btn ${currentSelection[d.id] === val ? "active" : ""}" data-date="${d.id}" data-val="${val}">
+                ${val === "yes" ? "✓ 可以" : val === "maybe" ? "? 待定" : "✕ 不行"}
+              </button>
+            `).join("")}
+          </div>
+        `;
+        wrap.appendChild(row);
+      });
+
+      wrap.querySelectorAll(".status-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const dateId = btn.dataset.date;
+          const val = btn.dataset.val;
+          currentSelection[dateId] = currentSelection[dateId] === val ? "" : val;
+          renderDateInputs();
+        });
+      });
+    }
+
+    function computeStats() {
+      return DATES.map((d, idx) => {
+        let yes = 0, maybe = 0, no = 0;
+        entries.forEach(e => {
+          const s = (e.dates && e.dates[d.id]) || "";
+          if (s === "yes") yes++;
+          else if (s === "maybe") maybe++;
+          else if (s === "no") no++;
+        });
+        return { ...d, idx, yes, maybe, no };
+      });
+    }
+
+    function getTopTwo(stats) {
+      if (entries.length === 0) return [];
+      const sorted = [...stats].sort((a, b) => {
+        if (b.yes !== a.yes) return b.yes - a.yes;
+        if (b.maybe !== a.maybe) return b.maybe - a.maybe;
+        return b.idx - a.idx;
+      });
+      return sorted.slice(0, 2).sort((a, b) => a.idx - b.idx);
+    }
+
+    function renderSummary() {
+      const stats = computeStats();
+      const topTwo = getTopTwo(stats);
+      const topIds = new Set(topTwo.map(x => x.id));
+      const total = entries.length;
+
+      document.getElementById("totalMembers").textContent = `目前已有：${total} 人`;
+
+      const grid = document.getElementById("summaryGrid");
+      grid.innerHTML = stats.map(s => {
+        const yesPct = total ? (s.yes / total) * 100 : 0;
+        const maybePct = total ? (s.maybe / total) * 100 : 0;
+        const isRec = topIds.has(s.id) && s.yes > 0;
+        return `
+          <div class="sum-box ${isRec ? "recommended" : ""}">
+            ${isRec ? '<span class="rec-tag">推薦</span>' : ""}
+            <div class="sum-date">${s.label}</div>
+            <div class="sum-week">${s.week}</div>
+            <div class="sum-count">${s.yes} 人</div>
+            <div class="sum-sub">待定 ${s.maybe} · 不行 ${s.no}</div>
+            <div class="bar">
+              <div class="bar-yes" style="width:${yesPct}%"></div>
+              <div class="bar-maybe" style="width:${maybePct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const recText = document.getElementById("recText");
+      if (total === 0) {
+        recText.textContent = "還沒有成員提交。提交後這裡會自動標出人數最多的兩天組合。";
+      } else {
+        recText.innerHTML = `目前推薦的 2 次練習日期：<strong>${topTwo[0].label}（${topTwo[0].week}，${topTwo[0].yes}人可來）</strong> + <strong>${topTwo[1].label}（${topTwo[1].week}，${topTwo[1].yes}人可來）</strong>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTable() {
+      const wrap = document.getElementById("tableWrap");
+      if (entries.length === 0) {
+        wrap.innerHTML = `<div class="empty-state">暫無紀錄，快在上方填寫第一位成員的時間吧！</div>`;
+        return;
+      }
+
+      const rows = entries.map((e, i) => `
+        <tr>
+          <td>
+            <strong>${escapeHtml(e.name)}</strong>
+            ${e.role ? `<div style="font-size:12px;color:#9aa4b5;">${escapeHtml(e.role)}</div>` : ""}
+          </td>
+          ${DATES.map(d => {
+            const val = (e.dates && e.dates[d.id]) || "";
+            const cls = val || "empty";
+            const txt = val === "yes" ? "✓" : val === "maybe" ? "?" : val === "no" ? "✕" : "—";
+            return `<td><span class="pill ${cls}" title="${STATUS_LABEL[val]}">${txt}</span></td>`;
+          }).join("")}
+          <td style="text-align:left; font-size:12px; color:#cbd5e1; max-width:160px;">${escapeHtml(e.note || "")}</td>
+          <td style="white-space:nowrap;">
+            <button type="button" class="secondary small" onclick="editEntry(${i})">編輯</button>
+            <button type="button" class="danger small" onclick="deleteEntry(${i})">刪</button>
+          </td>
+        </tr>
+      `).join("");
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>成員 / 樂器</th>
+              ${DATES.map(d => `<th>${d.label}<br>${d.week}</th>`).join("")}
+              <th>備註</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    window.editEntry = function(i) {
+      const e = entries[i];
+      if (!e) return;
+      editingIndex = i;
+      document.getElementById("nameInput").value = e.name || "";
+      document.getElementById("roleInput").value = e.role || "";
+      document.getElementById("noteInput").value = e.note || "";
+      currentSelection = {};
+      DATES.forEach(d => currentSelection[d.id] = (e.dates && e.dates[d.id]) || "");
+      document.getElementById("submitBtn").textContent = "儲存修改";
+      renderDateInputs();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteEntry = function(i) {
+      if (!confirm(`確定刪除「${entries[i].name}」的紀錄嗎？`)) return;
+      entries.splice(i, 1);
+      if (editingIndex === i) resetForm();
+      saveData();
+      renderAll();
+      showToast("已刪除");
+    };
+
+    function resetForm() {
+      editingIndex = -1;
+      document.getElementById("entryForm").reset();
+      document.getElementById("submitBtn").textContent = "提交到統計表";
+      resetSelection();
+      renderDateInputs();
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderTable();
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch (e) {
+        prompt("請手動複製以下內容：", text);
+      }
+    }
+
+    document.getElementById("allYesBtn").addEventListener("click", () => {
+      DATES.forEach(d => currentSelection[d.id] = "yes");
+      renderDateInputs();
+    });
+
+    document.getElementById("resetFormBtn").addEventListener("click", resetForm);
+
+    document.getElementById("entryForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("nameInput").value.trim();
+      const role = document.getElementById("roleInput").value.trim();
+      const note = document.getElementById("noteInput").value.trim();
+      if (!name) {
+        showToast("請先填寫姓名");
+        return;
+      }
+
+      const record = {
+        name,
+        role,
+        note,
+        dates: { ...currentSelection },
+        updatedAt: new Date().toISOString()
+      };
+
+      if (editingIndex >= 0) {
+        entries[editingIndex] = record;
+        showToast(`已更新 ${name} 的時間`);
+      } else {
+        const existingIdx = entries.findIndex(x => x.name === name);
+        if (existingIdx >= 0) {
+          entries[existingIdx] = record;
+          showToast(`已更新 ${name} 的時間`);
+        } else {
+          entries.push(record);
+          showToast(`已新增 ${name} 的時間`);
+        }
+      }
+
+      saveData();
+      resetForm();
+      renderAll();
+    });
+
+    document.getElementById("copyMyReplyBtn").addEventListener("click", () => {
+      const name = document.getElementById("nameInput").value.trim() || "我";
+      const role = document.getElementById("roleInput").value.trim();
+      const note = document.getElementById("noteInput").value.trim();
+      const lines = [
+        `【FWs Band 3/28 出隊練習時間】${name}${role ? "（" + role + "）" : ""}`,
+        ...DATES.map(d => `- ${d.label}(${d.week})：${STATUS_LABEL[currentSelection[d.id] || ""]}`)
+      ];
+      if (note) lines.push(`備註：${note}`);
+      copyText(lines.join("\n"), "已複製回覆，可直接貼回群裡！");
+    });
+
+    document.getElementById("copySummaryBtn").addEventListener("click", () => {
+      const stats = computeStats();
+      const topTwo = getTopTwo(stats);
+      const lines = [
+        `【FWs Band 3/28 出隊練習統計】（已有 ${entries.length} 人）`,
+        ...stats.map(s => `- ${s.label}(${s.week})：${s.yes}人可以 / ${s.maybe}待定 / ${s.no}不行`)
+      ];
+      if (topTwo.length === 2) {
+        lines.push(`推薦兩天：${topTwo[0].label}(${topTwo[0].week}) + ${topTwo[1].label}(${topTwo[1].week})`);
+      }
+      copyText(lines.join("\n"), "已複製統計彙總！");
+    });
+
+    document.getElementById("copyShareLinkBtn").addEventListener("click", () => {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(entries))));
+      const base = window.location.href.split("#")[0];
+      const url = `${base}#data=${encoded}`;
+      copyText(url, "已複製接龍連結（含目前所有資料）！");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (entries.length === 0) {
+        showToast("暫無資料可匯出");
+        return;
+      }
+      const header = ["姓名", "聲部/樂器", ...DATES.map(d => `${d.label}(${d.week})`), "備註"];
+      const rows = entries.map(e => [
+        e.name,
+        e.role || "",
+        ...DATES.map(d => STATUS_LABEL[(e.dates && e.dates[d.id]) || ""]),
+        e.note || ""
+      ]);
+      const csv = [header, ...rows]
+        .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+        .join("\r\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "FWs_Band_3月練習時間統計.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("已匯出 CSV 檔案");
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      if (entries.length === 0) return;
+      if (!confirm("確定清空所有已填紀錄嗎？")) return;
+      entries = [];
+      saveData();
+      renderAll();
+      showToast("已清空");
+    });
+
+    resetSelection();
+    loadData();
+    renderDateInputs();
+    renderAll();
+  </script>
+</body>
+</html>
