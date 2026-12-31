@@ -51,6 +51,15 @@
       border-radius: var(--radius);
     }
 
+    .top-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
     .badge {
       display: inline-block;
       font-size: 12px;
@@ -60,7 +69,31 @@
       border: 1px solid rgba(245, 158, 11, 0.35);
       padding: 3px 10px;
       border-radius: 999px;
-      margin-bottom: 10px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.32);
+      color: #86efac;
+    }
+
+    .sync-badge.loading {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+    }
+
+    .sync-badge.error {
+      background: var(--no-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
     }
 
     h1 {
@@ -239,7 +272,12 @@
       transition: opacity 0.15s ease, transform 0.05s ease;
     }
 
-    button:active { transform: translateY(1px); }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button:active:not(:disabled) { transform: translateY(1px); }
 
     button.primary {
       background: var(--accent);
@@ -393,8 +431,8 @@
     .guide-box {
       font-size: 13px;
       color: #cbd5e1;
-      background: rgba(59, 130, 246, 0.08);
-      border: 1px solid rgba(59, 130, 246, 0.28);
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.28);
       border-radius: 10px;
       padding: 10px 12px;
       margin-top: 12px;
@@ -411,9 +449,12 @@
 <body>
   <div class="container">
     <header>
-      <div class="badge">FWs Band · 2027年3月28日（週日）出隊</div>
+      <div class="top-badges">
+        <div class="badge">FWs Band · 2027年3月28日（週日）出隊</div>
+        <div class="sync-badge loading" id="syncBadge">● 雲端同步中...</div>
+      </div>
       <h1>練習時間收集表</h1>
-      <p class="subtitle">預計 5–10 人參與，出隊前安排 <strong>2 次練習</strong>。請標記以下 5 個日期的出席情況。</p>
+      <p class="subtitle">預計 5–10 人參與，出隊前安排 <strong>2 次練習</strong>。請標記以下 5 個日期的出席情況，提交後自動雲端即時彙總（免接龍）。</p>
     </header>
 
     <section class="card">
@@ -447,13 +488,13 @@
         </div>
 
         <div class="btn-row">
-          <button type="submit" class="primary" id="submitBtn">提交到統計表</button>
+          <button type="submit" class="primary" id="submitBtn">提交到雲端統計表</button>
           <button type="button" class="secondary" id="copyMyReplyBtn">複製我的回覆（發群裡）</button>
           <button type="button" class="secondary" id="resetFormBtn">重設表單</button>
         </div>
 
         <div class="guide-box">
-          <strong>接龍小提示：</strong>填完按「<strong>提交到統計表</strong>」後，再按下方「<strong>產生接龍連結</strong>」把最新連結貼回群裡，下一位成員點開就能看到目前所有人的紀錄並繼續填寫！
+          <strong>免接龍自動彙總：</strong>所有人打開同一個網址填寫並按「<strong>提交到雲端統計表</strong>」，資料會自動儲存到雲端試算表，大家重新整理就能看到最新統計！
         </div>
       </form>
     </section>
@@ -471,10 +512,10 @@
       <h2>
         <span>3. 出席明細</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="secondary small" id="refreshBtn">重新整理</button>
           <button type="button" class="secondary small" id="copySummaryBtn">複製彙總發群</button>
-          <button type="button" class="secondary small" id="copyShareLinkBtn">產生接龍連結</button>
+          <button type="button" class="secondary small" id="copyPageUrlBtn">複製網址發群</button>
           <button type="button" class="secondary small" id="exportCsvBtn">匯出 CSV</button>
-          <button type="button" class="danger small" id="clearAllBtn">清空</button>
         </div>
       </h2>
       <div class="table-wrap" id="tableWrap"></div>
@@ -484,6 +525,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwi4mYXzWr1zoTNHAR1UefZUExB6mpmXdzdqO9GgRZlS4qeF9NyyxtSgXBQKcBE8Sw/exec";
+
     const DATES = [
       { id: "2027-03-04", label: "3月4日", week: "週四" },
       { id: "2027-03-09", label: "3月9日", week: "週二" },
@@ -492,12 +535,19 @@
       { id: "2027-03-25", label: "3月25日", week: "週四" }
     ];
 
-    const STORAGE_KEY = "fws_band_2027_03_28_schedule_v1";
+    const STORAGE_KEY = "fws_band_2027_03_28_cloud_cache_v2";
     const STATUS_LABEL = { yes: "可以", maybe: "待定", no: "不行", "": "未選" };
 
     let entries = [];
     let currentSelection = {};
-    let editingIndex = -1;
+    let editingOriginalName = null;
+    let isBusy = false;
+
+    function setSyncState(state, text) {
+      const el = document.getElementById("syncBadge");
+      el.className = "sync-badge" + (state === "loading" ? " loading" : state === "error" ? " error" : "");
+      el.textContent = text;
+    }
 
     function resetSelection() {
       currentSelection = {};
@@ -509,24 +559,10 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove("show"), 2200);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    function loadData() {
-      const hash = window.location.hash || "";
-      if (hash.startsWith("#data=")) {
-        try {
-          const decoded = decodeURIComponent(escape(atob(hash.slice(6))));
-          const parsed = JSON.parse(decoded);
-          if (Array.isArray(parsed)) {
-            entries = parsed;
-            saveData();
-            return;
-          }
-        } catch (e) {
-          console.warn("Invalid hash data", e);
-        }
-      }
+    function loadCachedData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         entries = raw ? JSON.parse(raw) : [];
@@ -536,8 +572,71 @@
       }
     }
 
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    function saveCachedData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      } catch (e) {}
+    }
+
+    async function fetchFromCloud(silent = false) {
+      if (isBusy) return;
+      if (!silent) setSyncState("loading", "● 雲端同步中...");
+      try {
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, {
+          method: "GET",
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.entries)) {
+          throw new Error((data && data.error) || "回傳格式錯誤");
+        }
+        entries = data.entries;
+        saveCachedData();
+        renderAll();
+        setSyncState("ok", "● 雲端已同步");
+      } catch (err) {
+        console.error("Cloud fetch error:", err);
+        setSyncState("error", "● 雲端連線異常（顯示快取）");
+        if (!silent) showToast("讀取雲端資料失敗，請稍後重試");
+      }
+    }
+
+    async function postToCloud(payload) {
+      isBusy = true;
+      const submitBtn = document.getElementById("submitBtn");
+      const prevBtnText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "雲端儲存中...";
+      setSyncState("loading", "● 正在儲存至雲端...");
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data || !data.ok || !Array.isArray(data.entries)) {
+          throw new Error((data && data.error) || "儲存失敗");
+        }
+        entries = data.entries;
+        saveCachedData();
+        renderAll();
+        setSyncState("ok", "● 雲端已同步");
+        return true;
+      } catch (err) {
+        console.error("Cloud post error:", err);
+        setSyncState("error", "● 儲存失敗，請重試");
+        showToast("雲端儲存失敗，請檢查網路後重試");
+        return false;
+      } finally {
+        isBusy = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = editingOriginalName ? "儲存修改" : prevBtnText === "雲端儲存中..." ? "提交到雲端統計表" : prevBtnText;
+      }
     }
 
     function renderDateInputs() {
@@ -684,7 +783,7 @@
     window.editEntry = function(i) {
       const e = entries[i];
       if (!e) return;
-      editingIndex = i;
+      editingOriginalName = e.name;
       document.getElementById("nameInput").value = e.name || "";
       document.getElementById("roleInput").value = e.role || "";
       document.getElementById("noteInput").value = e.note || "";
@@ -695,19 +794,21 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.deleteEntry = function(i) {
-      if (!confirm(`確定刪除「${entries[i].name}」的紀錄嗎？`)) return;
-      entries.splice(i, 1);
-      if (editingIndex === i) resetForm();
-      saveData();
-      renderAll();
-      showToast("已刪除");
+    window.deleteEntry = async function(i) {
+      const e = entries[i];
+      if (!e || isBusy) return;
+      if (!confirm(`確定從雲端刪除「${e.name}」的紀錄嗎？`)) return;
+      const ok = await postToCloud({ action: "delete", name: e.name });
+      if (ok) {
+        if (editingOriginalName === e.name) resetForm();
+        showToast(`已刪除 ${e.name} 的紀錄`);
+      }
     };
 
     function resetForm() {
-      editingIndex = -1;
+      editingOriginalName = null;
       document.getElementById("entryForm").reset();
-      document.getElementById("submitBtn").textContent = "提交到統計表";
+      document.getElementById("submitBtn").textContent = "提交到雲端統計表";
       resetSelection();
       renderDateInputs();
     }
@@ -733,8 +834,13 @@
 
     document.getElementById("resetFormBtn").addEventListener("click", resetForm);
 
-    document.getElementById("entryForm").addEventListener("submit", e => {
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      fetchFromCloud(false);
+    });
+
+    document.getElementById("entryForm").addEventListener("submit", async e => {
       e.preventDefault();
+      if (isBusy) return;
       const name = document.getElementById("nameInput").value.trim();
       const role = document.getElementById("roleInput").value.trim();
       const note = document.getElementById("noteInput").value.trim();
@@ -747,27 +853,22 @@
         name,
         role,
         note,
-        dates: { ...currentSelection },
-        updatedAt: new Date().toISOString()
+        dates: { ...currentSelection }
       };
 
-      if (editingIndex >= 0) {
-        entries[editingIndex] = record;
-        showToast(`已更新 ${name} 的時間`);
-      } else {
-        const existingIdx = entries.findIndex(x => x.name === name);
-        if (existingIdx >= 0) {
-          entries[existingIdx] = record;
-          showToast(`已更新 ${name} 的時間`);
-        } else {
-          entries.push(record);
-          showToast(`已新增 ${name} 的時間`);
-        }
+      const payload = {
+        action: "upsert",
+        entry: record
+      };
+      if (editingOriginalName) {
+        payload.originalName = editingOriginalName;
       }
 
-      saveData();
-      resetForm();
-      renderAll();
+      const ok = await postToCloud(payload);
+      if (ok) {
+        showToast(`已同步 ${name} 的時間至雲端！`);
+        resetForm();
+      }
     });
 
     document.getElementById("copyMyReplyBtn").addEventListener("click", () => {
@@ -795,11 +896,9 @@
       copyText(lines.join("\n"), "已複製統計彙總！");
     });
 
-    document.getElementById("copyShareLinkBtn").addEventListener("click", () => {
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(entries))));
-      const base = window.location.href.split("#")[0];
-      const url = `${base}#data=${encoded}`;
-      copyText(url, "已複製接龍連結（含目前所有資料）！");
+    document.getElementById("copyPageUrlBtn").addEventListener("click", () => {
+      const cleanUrl = window.location.href.split("#")[0].split("?")[0];
+      copyText(cleanUrl, "已複製網頁連結，可直接貼到群組！");
     });
 
     document.getElementById("exportCsvBtn").addEventListener("click", () => {
@@ -826,19 +925,18 @@
       showToast("已匯出 CSV 檔案");
     });
 
-    document.getElementById("clearAllBtn").addEventListener("click", () => {
-      if (entries.length === 0) return;
-      if (!confirm("確定清空所有已填紀錄嗎？")) return;
-      entries = [];
-      saveData();
-      renderAll();
-      showToast("已清空");
-    });
-
     resetSelection();
-    loadData();
+    loadCachedData();
     renderDateInputs();
     renderAll();
+    fetchFromCloud(false);
+
+    // Auto-refresh every 30s when page is visible
+    setInterval(() => {
+      if (document.visibilityState === "visible" && !isBusy) {
+        fetchFromCloud(true);
+      }
+    }, 30000);
   </script>
 </body>
 </html>
